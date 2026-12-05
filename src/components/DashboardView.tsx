@@ -114,31 +114,10 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   ];
 
   return (
-    <div className="dashboard-refresh page-enter space-y-6">
-      {/* Status Notice Pill */}
-      <div
-        className="inline-flex flex-wrap items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] shadow-xs"
-        style={{
-          backgroundColor: 'var(--bg-card)',
-          borderColor: 'var(--border-warm)',
-        }}
-      >
-        <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: 'var(--text-primary)' }}>
-          <span className="h-2 w-2 rounded-full bg-emerald-500" />
-          {t.privateWorkspace}
-        </span>
-        <span style={{ color: 'var(--text-muted)' }}>{t.privateWorkspaceDesc}</span>
-      </div>
-
-      {/* Page Title */}
-      <div>
-        <h1 className="text-[26px] font-bold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-          {t.dashboard}
-        </h1>
-        <div className="mt-1.5 flex items-center gap-1.5">
-          <span className="h-1 w-8 rounded-full bg-[#1b2566]" />
-          <span className="h-1 w-3 rounded-full bg-[#dc1e2a]" />
-        </div>
+    <div className="dashboard-refresh dashboard-v2 page-enter space-y-6">
+      <div className="dashboard-heading">
+        <div><div className="dashboard-kicker">{lang === 'ar' ? 'مساحة العمل' : 'WORKSPACE / OVERVIEW'}</div><h1>{t.dashboard}</h1><p>{lang === 'ar' ? 'نظرة واضحة على أعمالك اليومية' : 'A clear view of your daily operations.'}</p></div>
+        <div className="dashboard-date">{new Date().toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-GB', { weekday:'short', day:'numeric', month:'short', year:'numeric' })}</div>
       </div>
 
       {/* Hero / Welcome Banner */}
@@ -162,7 +141,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Office Overview */}
-      <section className="space-y-3.5">
+      <section className="dashboard-metrics-section space-y-3.5">
         <div className="flex items-center justify-between">
           <h3 className="text-[17px] font-bold" style={{ color: 'var(--text-primary)' }}>
             {t.officeOverview}
@@ -189,7 +168,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="dashboard-actions"><div className="dashboard-actions-label">{lang === 'ar' ? 'إجراءات سريعة' : 'Quick actions'}</div><div className="dashboard-actions-buttons">
           {quickActions.map((qa) => (
             <button
               key={qa.type}
@@ -203,7 +182,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </span>
             </button>
           ))}
-        </div>
+        </div></div>
       </section>
 
       {/* Current client status and invoice issue totals */}
