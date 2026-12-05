@@ -142,39 +142,23 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Hero / Welcome Banner */}
-      <section className="dashboard-hero relative flex flex-col justify-between gap-6 overflow-hidden rounded-[20px] p-6 md:flex-row md:items-center md:px-8 md:py-7">
-        <div className="space-y-3">
-          <div className="text-[11px] font-bold tracking-[0.18em] text-[#1b2566] dark:text-blue-200 uppercase">
-            {t.heroEyebrow}
+      <section className="overview-panel" aria-labelledby="overview-title">
+        <div className="overview-main">
+          <div className="overview-copy">
+            <div className="overview-eyebrow"><span />{t.heroEyebrow}</div>
+            <h2 id="overview-title">{t.heroTitle}</h2>
+            <p>{t.heroSubtitle}</p>
           </div>
-          <h2 className="text-[24px] font-extrabold leading-tight sm:text-[27px]">
-            {t.heroTitle}
-          </h2>
-          <p className="max-w-xl text-[14px] text-slate-600 dark:text-slate-300">{t.heroSubtitle}</p>
-
-          <div className="flex flex-wrap items-center gap-2.5 pt-1 text-[12.5px] font-semibold">
-            <span className="rounded-full border border-slate-200 bg-white/60 dark:border-white/15 dark:bg-white/10 px-3 py-1">
-              {t.welcome}
-            </span>
-            <span className="rounded-full border border-slate-200 bg-white/60 dark:border-white/15 dark:bg-white/10 px-3 py-1">
-              {t.collected}: {formatSAR(collectedTotal)}
-            </span>
-            <span className="rounded-full border border-[#dc1e2a]/40 bg-red-50 px-3 py-1 text-[#b31420] dark:bg-red-950/40 dark:text-rose-200">
-              {t.receivable}: {formatSAR(receivableTotal)}
-            </span>
-            <span className="rounded-full border border-slate-200 bg-white/60 dark:border-white/15 dark:bg-white/10 px-3 py-1">
-              {t.activeTasks}: {activeTasksCount}
-            </span>
-          </div>
+          <button onClick={() => onOpenAddModal('client')} className="brand-cta overview-add">
+            <Plus size={17} strokeWidth={2.5} /><span>{t.addClient}</span>
+          </button>
         </div>
-
-        <button
-          onClick={() => onOpenAddModal('client')}
-          className="brand-cta inline-flex shrink-0 items-center justify-center gap-2 self-start rounded-[11px] px-5 py-2.5 text-[13.5px] md:self-center"
-        >
-          <Plus size={16} strokeWidth={2.5} />
-          <span>{t.addClient}</span>
-        </button>
+        <div className="overview-summary">
+          <div className="overview-welcome"><span className="overview-status" />{t.welcome}</div>
+          <div><span>{t.collected}</span><strong>{formatSAR(collectedTotal)}</strong></div>
+          <div><span>{t.receivable}</span><strong className="overview-amount">{formatSAR(receivableTotal)}</strong></div>
+          <div><span>{t.activeTasks}</span><strong>{activeTasksCount}</strong></div>
+        </div>
       </section>
 
       {/* Office Overview */}
