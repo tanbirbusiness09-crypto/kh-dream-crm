@@ -40,6 +40,28 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   const overdueInvoices = invoices.filter((i) => i.status === 'Overdue');
   const activeTasksCount = tasks.filter((tk) => tk.status !== 'Completed' && tk.status !== 'Cancelled').length;
 
+  const docs = clients.flatMap((client) => client.documents.map((doc) => ({ ...doc, clientName: client.companyName })));
+  const daysUntil = (date: string) => {
+    const expiry = new Date(date + 'T00:00:00');
+    if (Number.isNaN(expiry.getTime())) return null;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return Math.ceil((expiry.getTime() - today.getTime()) / 86400000);
+  };
+  const expiringDocs = docs.map((doc) => ({ ...doc, days: daysUntil(doc.expiryDate) })).filter((doc) => doc.days !== null && doc.days >= 0 && doc.days <= 60).sort((a, b) => a.days! - b.days!);
+  const monthTotals = Array.from({ length: 6 }, (_, index) => {
+    const month = new Date();
+    month.setDate(1);
+    month.setMonth(month.getMonth() - 5 + index);
+    const total = invoices.filter((invoice) => {
+      const date = new Date(invoice.issueDate);
+      return !Number.isNaN(date.getTime()) && date.getFullYear() === month.getFullYear() && date.getMonth() === month.getMonth();
+    }).reduce((sum, invoice) => sum + invoice.total, 0);
+    return { key: month.toISOString(), label: month.toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-US', { month: 'short' }), total };
+  });
+  const maxMonth = Math.max(1, ...monthTotals.map((month) => month.total));
+  const activeClients = clients.filter((client) => client.status === 'Active').length;
+
   const formatSAR = (val: number) =>
     `${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} SAR`;
 
@@ -162,7 +184,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             {t.officeOverview}
           </h3>
           <span className="text-[13px] font-medium" style={{ color: 'var(--text-muted)' }}>
-            5 Dec 2026
+            {new Date().toLocaleDateString(lang === 'ar' ? 'ar-SA' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
           </span>
         </div>
 
@@ -197,6 +219,35 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
               </span>
             </button>
           ))}
+        </div>
+      </section>
+
+      {/* Current client status and invoice issue totals */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_2fr]">
+        <div className="crm-card rounded-[14px] p-5">
+          <h3 className="text-[16px] font-bold">{lang === 'ar' ? 'نظرة عامة على العملاء' : 'Clients Overview'}</h3>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{lang === 'ar' ? 'العملاء النشطون' : 'Active clients'}</p>
+          <div className="mt-5 flex items-center gap-5">
+            <div className="dashboard-donut" style={{ background: `conic-gradient(#1b2566 ${clients.length ? activeClients / clients.length * 100 : 0}%, #e2e8f0 0)` }}>
+              <div><strong>{clients.length}</strong><span>{lang === 'ar' ? 'عملاء' : 'Clients'}</span></div>
+            </div>
+            <div className="space-y-2 text-sm">
+              <div><span className="me-2 inline-block h-2.5 w-2.5 rounded-sm bg-[#1b2566]" />{lang === 'ar' ? 'نشط' : 'Active'}: {activeClients}</div>
+              <div><span className="me-2 inline-block h-2.5 w-2.5 rounded-sm bg-slate-300" />{lang === 'ar' ? 'آخر' : 'Other'}: {clients.length - activeClients}</div>
+            </div>
+          </div>
+        </div>
+        <div className="crm-card rounded-[14px] p-5">
+          <h3 className="text-[16px] font-bold">{lang === 'ar' ? 'الفواتير الشهرية' : 'Invoice Trend'}</h3>
+          <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{lang === 'ar' ? 'إجمالي الفواتير حسب تاريخ الإصدار' : 'Invoiced totals by issue month (SAR)'}</p>
+          <div className="dashboard-chart mt-5" role="img" aria-label={monthTotals.map((m) => `${m.label}: ${formatSAR(m.total)}`).join(', ')}>
+            {monthTotals.map((m) => <div className="dashboard-chart-column" key={m.key}>
+              <span className="dashboard-chart-value">{m.total ? m.total.toLocaleString('en-US') : '0'}</span>
+              <div className="dashboard-chart-track"><div className="dashboard-chart-bar" style={{ height: `${m.total ? Math.max(4, m.total / maxMonth * 100) : 0}%` }} /></div>
+              <span className="dashboard-chart-label">{m.label}</span>
+            </div>)}
+          </div>
+          <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>{lang === 'ar' ? 'المحصّل الحالي' : 'Current amount collected'}: {formatSAR(collectedTotal)}</p>
         </div>
       </section>
 
@@ -286,9 +337,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
           <div className="space-y-2.5">
             {[
-              { label: t.expiredDocs, count: 0 },
-              { label: t.expiring60, count: 0 },
-              { label: t.expiring7, count: 0 },
+              { label: t.expiredDocs, count: docs.filter((doc) => { const days = daysUntil(doc.expiryDate); return days !== null && days < 0; }).length },
+              { label: t.expiring60, count: expiringDocs.length },
+              { label: t.expiring7, count: expiringDocs.filter((doc) => doc.days! <= 7).length },
             ].map((row) => (
               <div
                 key={row.label}
@@ -433,9 +484,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          <div className="py-6 text-center text-[13px]" style={{ color: 'var(--text-muted)' }}>
-            {t.noRecords}
-          </div>
+          {expiringDocs.length === 0 ? (
+            <div className="py-6 text-center text-[13px]" style={{ color: 'var(--text-muted)' }}>{t.noRecords}</div>
+          ) : (
+            <div className="space-y-2">
+              {expiringDocs.slice(0, 5).map((doc) => (
+                <div key={doc.id} className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2 text-[13px]" style={{ borderColor: 'var(--border-warm)' }}>
+                  <div><div className="font-semibold">{doc.title}</div><div className="text-xs" style={{ color: 'var(--text-muted)' }}>{doc.clientName} · {doc.expiryDate}</div></div>
+                  <span className="shrink-0 text-amber-600">{doc.days} {lang === 'ar' ? 'يوم' : 'days'}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>
