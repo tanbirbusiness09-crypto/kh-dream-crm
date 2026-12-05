@@ -132,3 +132,33 @@ body {
 .page-enter {
   animation: fadeSlideIn var(--motion-page) var(--motion-ease-out);
 }
+
+
+/* Dashboard: calm glass surfaces and restrained motion */
+.dashboard-refresh .dashboard-hero {
+  color: var(--text-primary);
+  background: linear-gradient(115deg, rgba(255,255,255,.88), rgba(222,229,239,.68));
+  border: 1px solid rgba(148,163,184,.35);
+  box-shadow: var(--shadow-card);
+  backdrop-filter: blur(18px);
+}
+.dashboard-refresh .crm-card {
+  background: rgba(255,255,255,.72);
+  border-color: rgba(148,163,184,.25);
+  backdrop-filter: blur(16px);
+}
+.dashboard-refresh .crm-card::before { opacity: .25; }
+.dashboard-refresh .dashboard-metric { min-height: 105px; }
+.dashboard-refresh .dashboard-metric::before { display: none; }
+.dashboard-refresh .dashboard-metric-icon { color: #94a3b8; opacity: .7; transition: transform 200ms ease, opacity 200ms ease; }
+.dashboard-refresh .dashboard-metric:hover, .dashboard-refresh .dashboard-metric:focus-visible {
+  transform: translateY(-3px);
+  border-color: rgba(220,30,42,.38);
+  box-shadow: 0 12px 28px -12px rgba(220,30,42,.28);
+}
+.dashboard-refresh .dashboard-metric:hover .dashboard-metric-icon { transform: translateY(-2px); opacity: 1; }
+.dark .dashboard-refresh .dashboard-hero { background: rgba(26,36,62,.86); }
+.dark .dashboard-refresh .crm-card { background: rgba(19,27,49,.84); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
