@@ -1,7 +1,7 @@
 import React from 'react';
 import {
-  ArrowUpRight,
   Clock,
+  Coins,
   FileSignature,
   FileSpreadsheet,
   Plus,
@@ -45,7 +45,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 
   const metrics: {
     label: string;
-    value: number;
+    value: number | string;
     icon: React.ReactNode;
     target: PageId;
   }[] = [
@@ -73,6 +73,12 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       icon: <Receipt size={18} className="text-[#dc1e2a]" />,
       target: 'invoices',
     },
+    {
+      label: t.receivable,
+      value: formatSAR(receivableTotal),
+      icon: <Coins size={24} className="text-slate-400" />,
+      target: 'invoices',
+    },
   ];
 
   const quickActions: {
@@ -86,7 +92,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
   ];
 
   return (
-    <div className="page-enter space-y-6">
+    <div className="dashboard-refresh page-enter space-y-6">
       {/* Status Notice Pill */}
       <div
         className="inline-flex flex-wrap items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12.5px] shadow-xs"
@@ -114,27 +120,27 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </div>
 
       {/* Hero / Welcome Banner */}
-      <section className="hero-surface brand-pattern relative flex flex-col justify-between gap-6 rounded-[20px] p-6 text-white md:flex-row md:items-center md:px-8 md:py-7">
+      <section className="dashboard-hero relative flex flex-col justify-between gap-6 overflow-hidden rounded-[20px] p-6 md:flex-row md:items-center md:px-8 md:py-7">
         <div className="space-y-3">
-          <div className="text-[11px] font-bold tracking-[0.18em] text-rose-300 uppercase">
+          <div className="text-[11px] font-bold tracking-[0.18em] text-[#1b2566] dark:text-blue-200 uppercase">
             {t.heroEyebrow}
           </div>
           <h2 className="text-[24px] font-extrabold leading-tight sm:text-[27px]">
             {t.heroTitle}
           </h2>
-          <p className="max-w-xl text-[14px] text-slate-200">{t.heroSubtitle}</p>
+          <p className="max-w-xl text-[14px] text-slate-600 dark:text-slate-300">{t.heroSubtitle}</p>
 
           <div className="flex flex-wrap items-center gap-2.5 pt-1 text-[12.5px] font-semibold">
-            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1">
+            <span className="rounded-full border border-slate-200 bg-white/60 dark:border-white/15 dark:bg-white/10 px-3 py-1">
               {t.welcome}
             </span>
-            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1">
+            <span className="rounded-full border border-slate-200 bg-white/60 dark:border-white/15 dark:bg-white/10 px-3 py-1">
               {t.collected}: {formatSAR(collectedTotal)}
             </span>
-            <span className="rounded-full border border-[#dc1e2a]/60 bg-[#dc1e2a]/25 px-3 py-1 text-rose-200">
+            <span className="rounded-full border border-[#dc1e2a]/40 bg-red-50 px-3 py-1 text-[#b31420] dark:bg-red-950/40 dark:text-rose-200">
               {t.receivable}: {formatSAR(receivableTotal)}
             </span>
-            <span className="rounded-full border border-white/15 bg-white/10 px-3 py-1">
+            <span className="rounded-full border border-slate-200 bg-white/60 dark:border-white/15 dark:bg-white/10 px-3 py-1">
               {t.activeTasks}: {activeTasksCount}
             </span>
           </div>
@@ -160,42 +166,18 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-5">
           {metrics.map((m) => (
-            <button
-              key={m.label}
-              onClick={() => onNavigate(m.target)}
-              className="crm-card group flex h-[164px] flex-col justify-between rounded-[16px] p-5 text-start hover:-translate-y-0.5"
+            <button key={m.label} onClick={() => onNavigate(m.target)}
+              className="crm-card dashboard-metric group rounded-[16px] p-5 text-start"
             >
-              <div
-                className="flex h-9 w-9 items-center justify-center rounded-[10px] border"
-                style={{
-                  backgroundColor: 'var(--bg-card-subtle)',
-                  borderColor: 'var(--border-warm)',
-                }}
-              >
-                {m.icon}
-              </div>
-
-              <div className="flex items-end justify-between">
+              <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div
-                    className="text-[30px] font-extrabold leading-none"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {m.value}
-                  </div>
-                  <div
-                    className="mt-1.5 text-[13.5px] font-semibold"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    {m.label}
-                  </div>
+                  <div className="text-[13px] font-medium" style={{ color: 'var(--text-muted)' }}>{m.label}</div>
+                  <div className="mt-2 text-[24px] font-extrabold leading-none" style={{ color: 'var(--text-primary)' }}>{m.value}</div>
+                  <div className="mt-3 h-0.5 w-7 rounded-full bg-[#dc1e2a]" />
                 </div>
-                <ArrowUpRight
-                  size={17}
-                  className="text-[#dc1e2a] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
+                <span className="dashboard-metric-icon">{m.icon}</span>
               </div>
             </button>
           ))}
