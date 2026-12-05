@@ -93,7 +93,7 @@ export const SecondaryPages: React.FC<SecondaryPagesProps> = ({
                     </td>
                     <td className="py-3 pe-4 font-mono text-xs">{c.crNumber}</td>
                     <td className="py-3 pe-4">{c.city}</td>
-                    <td className="py-3 pe-4 font-semibold">{c.documentsCount}</td>
+                    <td className="py-3 pe-4 font-semibold">{c.documents.length}</td>
                     <td className="py-3">
                       <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                         {c.status}
@@ -109,19 +109,14 @@ export const SecondaryPages: React.FC<SecondaryPagesProps> = ({
     );
   }
 
-  if (activePage === 'invoices' || activePage === 'invoices-overdue') {
-    const list =
-      activePage === 'invoices-overdue'
-        ? invoices.filter((i) => i.status === 'Overdue')
-        : invoices;
+  if (activePage === 'invoices') {
+    const list = invoices;
 
     return (
       <div className="page-enter space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-[24px] font-bold">
-              {activePage === 'invoices-overdue' ? 'Overdue Invoices' : 'Invoices'}
-            </h1>
+            <h1 className="text-[24px] font-bold">Invoices</h1>
             <p className="text-[13px]" style={{ color: 'var(--text-muted)' }}>
               Billing, receivables, and payment tracking (SAR)
             </p>
@@ -134,7 +129,7 @@ export const SecondaryPages: React.FC<SecondaryPagesProps> = ({
           </button>
         </div>
 
-        <div className={`crm-card ${activePage === 'invoices-overdue' ? 'crm-card-red' : ''} rounded-[16px] p-5`}>
+        <div className="crm-card rounded-[16px] p-5">
           {list.length === 0 ? (
             <div className="py-10 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
               No invoices found in this view.
@@ -158,7 +153,7 @@ export const SecondaryPages: React.FC<SecondaryPagesProps> = ({
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`font-extrabold ${inv.status === 'Overdue' ? 'text-red-500' : inv.status === 'Paid' ? 'text-emerald-600' : ''}`}>
-                      {inv.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR
+                      {inv.total.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR
                     </span>
                     <span
                       className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
@@ -281,7 +276,7 @@ export const SecondaryPages: React.FC<SecondaryPagesProps> = ({
               </div>
               <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs" style={{ borderColor: 'var(--border-warm)' }}>
                 <span style={{ color: 'var(--text-muted)' }}>
-                  {ag.startDate} → {ag.endDate}
+                  {ag.date}
                 </span>
                 <span className="text-sm font-extrabold">
                   {ag.value.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR

@@ -128,7 +128,7 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                     </div>
                   </div>
                   <span className="font-bold text-red-500">
-                    {inv.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR
+                    {inv.total.toLocaleString('en-US', { minimumFractionDigits: 2 })} SAR
                   </span>
                 </button>
               ))
