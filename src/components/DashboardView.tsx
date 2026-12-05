@@ -223,7 +223,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
       </section>
 
       {/* Current client status and invoice issue totals */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_2fr]">
+      <section className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-[1fr_1.3fr_1fr_1fr]">
         <div className="crm-card rounded-[14px] p-5">
           <h3 className="text-[16px] font-bold">{lang === 'ar' ? 'نظرة عامة على العملاء' : 'Clients Overview'}</h3>
           <p className="text-xs" style={{ color: 'var(--text-muted)' }}>{lang === 'ar' ? 'العملاء النشطون' : 'Active clients'}</p>
@@ -249,10 +249,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
           <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>{lang === 'ar' ? 'المحصّل الحالي' : 'Current amount collected'}: {formatSAR(collectedTotal)}</p>
         </div>
-      </section>
-
-      {/* Middle 2-Column Grid */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_1fr]">
+      {/* Task and expiry cards share the same responsive overview grid. */}
         <div className="crm-card flex flex-col justify-between rounded-[14px] p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
@@ -276,40 +273,19 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </button>
           </div>
 
-          {tasks.length === 0 ? (
-            <div
-              className="flex min-h-[150px] items-center justify-center text-[13.5px]"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              {t.noTasksYet}
+
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <div className="dashboard-donut" style={{ background: tasks.length ? `conic-gradient(#dc1e2a ${tasks.filter((task) => task.status !== 'Completed' && task.status !== 'Cancelled' && daysUntil(task.dueDate) !== null && daysUntil(task.dueDate)! < 0).length / tasks.length * 100}%, #1b2566 0 ${(tasks.filter((task) => task.status !== 'Completed' && task.status !== 'Cancelled').length / tasks.length) * 100}%, #cbd5e1 0)` : '#e2e8f0' }}>
+              <div><strong>{tasks.length}</strong><span>{lang === 'ar' ? 'مهام' : 'Tasks'}</span></div>
             </div>
-          ) : (
-            <div className="mt-5 space-y-3">
-              {(['New', 'In Progress', 'Waiting', 'Completed'] as const).map((status) => {
-                const count = tasks.filter((tk) => tk.status === status).length;
-                const pct = Math.round((count / tasks.length) * 100);
-                return (
-                  <div key={status} className="space-y-1">
-                    <div className="flex justify-between text-xs font-semibold">
-                      <span>{status}</span>
-                      <span>
-                        {count} ({pct}%)
-                      </span>
-                    </div>
-                    <div
-                      className="h-2 overflow-hidden rounded-full"
-                      style={{ backgroundColor: 'var(--bg-card-subtle)' }}
-                    >
-                      <div
-                        className="h-full rounded-full bg-gradient-to-r from-[#1b2566] to-[#dc1e2a]"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="space-y-2 text-xs">
+              {[
+                { label: lang === 'ar' ? 'متأخرة' : 'Overdue', color: '#dc1e2a', count: tasks.filter((task) => task.status !== 'Completed' && task.status !== 'Cancelled' && daysUntil(task.dueDate) !== null && daysUntil(task.dueDate)! < 0).length },
+                { label: lang === 'ar' ? 'قيد التنفيذ' : 'Open', color: '#1b2566', count: tasks.filter((task) => task.status !== 'Completed' && task.status !== 'Cancelled' && (daysUntil(task.dueDate) === null || daysUntil(task.dueDate)! >= 0)).length },
+                { label: lang === 'ar' ? 'مكتملة أو ملغاة' : 'Completed / cancelled', color: '#cbd5e1', count: tasks.filter((task) => task.status === 'Completed' || task.status === 'Cancelled').length },
+              ].map((item) => <div key={item.label} className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: item.color }} /><span>{item.label}</span><strong>{item.count}</strong></div>)}
             </div>
-          )}
+          </div>
         </div>
 
         <div className="crm-card rounded-[14px] p-5">
